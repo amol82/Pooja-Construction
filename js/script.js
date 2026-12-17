@@ -1,4 +1,14 @@
+const EMAILJS_CONFIG = {
+    publicKey: "",
+    serviceId: "",
+    templateId: ""
+};
+
 document.addEventListener("DOMContentLoaded", function () {
+    if (window.emailjs && EMAILJS_CONFIG.publicKey) {
+        emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+    }
+
     const revealItems = document.querySelectorAll(".reveal");
 
     const observer = new IntersectionObserver(
@@ -93,15 +103,57 @@ document.addEventListener("DOMContentLoaded", function () {
     const contactForm = document.getElementById("contactForm");
 
     if (contactForm) {
-        contactForm.addEventListener("submit", function (event) {
+        contactForm.addEventListener("submit", async function (event) {
             event.preventDefault();
-            
-            // Get inquirer's name
+
             const nameInput = document.getElementById("inquirerName");
-            const inquirerName = nameInput.value.trim() || "Friend";
-            
-            showThankYouModal(inquirerName);
-            contactForm.reset();
+            const emailInput = document.getElementById("inquirerEmail");
+            const phoneInput = document.getElementById("inquirerPhone");
+            const detailsInput = document.getElementById("projectDetails");
+            const submitButton = document.getElementById("contactSubmit");
+            const status = document.getElementById("contactFormStatus");
+            const inquirerName = nameInput.value.trim();
+
+            if (!EMAILJS_CONFIG.publicKey || !EMAILJS_CONFIG.serviceId || !EMAILJS_CONFIG.templateId) {
+                status.textContent = "Email service is not configured yet. Please call +91 9767911310.";
+                status.className = "form-status error";
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Sending...";
+            status.textContent = "";
+            status.className = "form-status";
+
+            try {
+                await emailjs.send(
+                    EMAILJS_CONFIG.serviceId,
+                    EMAILJS_CONFIG.templateId,
+                    {
+                        to_email: "poojaconstruction@gmail.com",
+                        from_name: inquirerName,
+                        from_email: emailInput.value.trim(),
+                        phone: phoneInput.value.trim(),
+                        project_details: detailsInput.value.trim(),
+                        reply_to: emailInput.value.trim()
+                    }
+                );
+
+                contactForm.reset();
+                if (document.getElementById("thankYouModal")) {
+                    showThankYouModal(inquirerName);
+                } else {
+                    status.textContent = "Thank you! Your inquiry has been sent.";
+                    status.className = "form-status success";
+                }
+            } catch (error) {
+                console.error("EmailJS submission failed:", error);
+                status.textContent = "We could not send your inquiry. Please try again or call +91 9767911310.";
+                status.className = "form-status error";
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Send Message";
+            }
         });
     }
 });
@@ -110,6 +162,7 @@ document.addEventListener("DOMContentLoaded", function () {
 function showThankYouModal(inquirerName) {
     const modal = document.getElementById("thankYouModal");
     const nameSpan = document.getElementById("modalInquirerName");
+    if (!modal || !nameSpan) return;
     
     // Set the inquirer's name in the modal
     nameSpan.textContent = inquirerName;
@@ -124,6 +177,7 @@ function showThankYouModal(inquirerName) {
 
 function closeThankYouModal() {
     const modal = document.getElementById("thankYouModal");
+    if (!modal) return;
     modal.classList.remove("show");
 }
 

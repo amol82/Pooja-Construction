@@ -48,12 +48,13 @@
 
             <form class="contact-form" id="contactForm">
                 <div class="field-row">
-                    <input type="text" placeholder="Your Name" required>
-                    <input type="email" placeholder="Your Email" required>
+                    <input type="text" id="inquirerName" placeholder="Your Name" required>
+                    <input type="email" id="inquirerEmail" placeholder="Your Email" required>
                 </div>
-                <input type="tel" placeholder="Your Phone Number" required>
-                <textarea placeholder="Tell us about your project" rows="6" required></textarea>
-                <button type="submit">Send Message</button>
+                <input type="tel" id="inquirerPhone" placeholder="Your Phone Number" required>
+                <textarea id="projectDetails" placeholder="Tell us about your project" rows="6" required></textarea>
+                <button type="submit" id="contactSubmit">Send Message</button>
+                <p class="form-status" id="contactFormStatus" role="status" aria-live="polite"></p>
             </form>
         </div>
     </section>
@@ -87,6 +88,7 @@
     </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="js/script.js"></script>
 </body>
 </html>
